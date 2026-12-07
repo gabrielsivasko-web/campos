@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#163a5e">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Campo</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--fundo:#eef2f6;--cartao:#fff;--texto:#14202c;--suave:#5a6878;--borda:#d5dde6;--pri:#163a5e;--pri-2:#21507f;--pri-txt:#fff;
+  --ok:#1e8f45;--atencao:#b77900;--nok:#c62828;--grav:#d32f2f;--sombra:0 2px 10px rgba(10,30,50,.12);--raio:14px}
+:root[data-tema="escuro"]{--fundo:#0d1824;--cartao:#16263a;--texto:#e8eef5;--suave:#9fb0c3;--borda:#2a3d55;--pri:#3d7cc0;--pri-2:#5893d3;--pri-txt:#fff;--sombra:0 2px 10px rgba(0,0,0,.4)}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--fundo:#0d1824;--cartao:#16263a;--texto:#e8eef5;--suave:#9fb0c3;--borda:#2a3d55;--pri:#3d7cc0;--pri-2:#5893d3;--sombra:0 2px 10px rgba(0,0,0,.4)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,Roboto,"Segoe UI",Arial,sans-serif;font-size:17px;background:var(--fundo);color:var(--texto);overscroll-behavior-y:contain}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+[hidden]{display:none!important}
+.topo{position:sticky;top:0;z-index:5;background:var(--pri);color:var(--pri-txt);padding:calc(env(safe-area-inset-top) + .55rem) .6rem .55rem;display:flex;align-items:center;gap:.4rem;min-height:58px;box-shadow:var(--sombra)}
+.topo h1{font-size:1.15rem;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topo .ico{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:1.35rem;color:var(--pri-txt)}
+.topo .ico:active{background:rgba(255,255,255,.18)}
+.tela{padding:.8rem .8rem 7rem;max-width:760px;margin:0 auto}
+.secao-tit{font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);margin:1.1rem .2rem .45rem}
+.cartao{background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra)}
+.bloco-card{display:block;width:100%;text-align:left;padding:.85rem 1rem;margin:.55rem 0;position:relative}
+.bloco-card .t{font-weight:750;font-size:1.06rem;padding-right:5.5rem}
+.bloco-card .a{color:var(--pri-2);font-weight:650;font-size:.92rem;margin-top:.15rem}
+.bloco-card .m{color:var(--suave);font-size:.88rem;margin-top:.35rem;display:flex;gap:.7rem;flex-wrap:wrap}
+.bloco-card .selo{position:absolute;top:.8rem;right:.8rem}
+.selo{display:inline-block;font-size:.75rem;font-weight:800;padding:.15rem .5rem;border-radius:20px;border:1.5px solid}
+.selo.email{color:var(--ok);border-color:var(--ok)}.selo.fila{color:var(--atencao);border-color:var(--atencao)}
+.selo.aberto{color:var(--atencao);border-color:var(--atencao)}.selo.salvo{color:var(--pri-2);border-color:var(--pri-2)}.selo.enviado{color:var(--ok);border-color:var(--ok)}
+.vazio{text-align:center;padding:2.5rem 1rem;color:var(--suave)}
+.vazio .grande{font-size:3.2rem}
+.fab{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));z-index:6;background:var(--pri);color:var(--pri-txt);border-radius:30px;padding:0 1.4rem;height:60px;font-weight:800;font-size:1.05rem;box-shadow:0 6px 18px rgba(10,30,50,.35);display:flex;align-items:center;gap:.5rem}
+.fab:active{transform:scale(.97)}
+.btn{min-height:50px;padding:.6rem 1.1rem;border-radius:12px;font-weight:750;background:var(--pri);color:var(--pri-txt);display:inline-flex;align-items:center;justify-content:center;gap:.45rem}
+.btn.sec{background:transparent;color:var(--pri-2);border:2px solid var(--pri-2)}
+.btn.perigo{background:transparent;color:var(--nok);border:2px solid var(--nok)}
+.btn.largo{width:100%}
+.btn:disabled{opacity:.5}
+.linha{display:flex;gap:.5rem;flex-wrap:wrap}.linha>*{flex:1}
+label.rot{display:block;font-weight:750;margin:.9rem 0 .3rem;font-size:.95rem}
+.campo{width:100%;min-height:52px;padding:.7rem .8rem;border:2px solid var(--borda);border-radius:12px;background:var(--cartao)}
+.campo:focus{border-color:var(--pri-2);outline:none}
+.dica{font-size:.86rem;color:var(--suave);margin:.3rem 0}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.45rem 0}
+.chip{border:1.5px solid var(--borda);background:var(--cartao);border-radius:20px;padding:.45rem .8rem;font-size:.92rem;min-height:40px}
+.chip:active{background:var(--fundo)}
+/* tela do bloco */
+.faixa-info{display:flex;gap:.45rem;flex-wrap:wrap;padding:.55rem .8rem;background:var(--cartao);border-bottom:1px solid var(--borda);position:sticky;top:58px;z-index:4}
+.pilula{display:inline-flex;align-items:center;gap:.35rem;border-radius:22px;padding:.45rem .85rem;font-weight:700;font-size:.93rem;min-height:42px;border:2px solid var(--borda);background:var(--fundo)}
+.pilula.veiculo{border-color:var(--pri-2);color:var(--pri-2);max-width:100%}
+.pilula.veiculo.vazio-v{border-style:dashed;color:var(--suave);border-color:var(--suave)}
+.pilula .v{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linha-tempo{list-style:none;margin:0;padding:.6rem .8rem 1rem}
+.reg{margin:.5rem 0;padding:.65rem .8rem;background:var(--cartao);border:1px solid var(--borda);border-radius:12px;position:relative}
+.reg .h{font-size:.78rem;color:var(--suave);font-weight:700;display:flex;gap:.5rem;align-items:center}
+.reg .tx{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:.2rem}
+.reg.st-ok{border-left:6px solid var(--ok)}.reg.st-atencao{border-left:6px solid var(--atencao)}.reg.st-nok{border-left:6px solid var(--nok)}
+.reg img{display:block;max-width:100%;max-height:260px;border-radius:9px;margin-top:.4rem;object-fit:cover}
+.reg audio{width:100%;margin-top:.4rem}
+.reg .arq{display:flex;gap:.6rem;align-items:center;margin-top:.35rem;font-weight:650}
+.reg-tocar{position:absolute;inset:0;border-radius:12px}
+.reg .conteudo{position:relative;pointer-events:none}.reg .conteudo audio{pointer-events:auto}
+.divisor{display:flex;align-items:center;gap:.6rem;margin:1rem 0 .4rem;color:var(--pri-2);font-weight:800;font-size:.95rem}
+.divisor::before,.divisor::after{content:"";flex:1;height:2px;background:var(--borda)}
+.divisor .v{font-family:ui-monospace,Menlo,Consolas,monospace}
+.fechado-aviso{margin:.8rem;padding:.9rem 1rem;border-radius:12px;background:var(--cartao);border:2px solid var(--ok)}
+.fechado-aviso b{color:var(--ok)}
+/* compositor fixo embaixo */
+.compositor{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--cartao);border-top:1px solid var(--borda);box-shadow:0 -4px 14px rgba(10,30,50,.12);padding:.5rem .6rem calc(.5rem + env(safe-area-inset-bottom))}
+.compositor .interno{max-width:760px;margin:0 auto}
+.status-rapido{display:flex;gap:.4rem;margin-bottom:.45rem}
+.status-rapido button{flex:1;min-height:44px;border-radius:10px;font-weight:800;font-size:.93rem;border:2px solid}
+.st-b-ok{color:var(--ok);border-color:var(--ok)!important}.st-b-atencao{color:var(--atencao);border-color:var(--atencao)!important}.st-b-nok{color:var(--nok);border-color:var(--nok)!important}
+.escrever{display:flex;gap:.45rem;align-items:flex-end}
+.escrever textarea{flex:1;resize:none;max-height:9rem;min-height:50px;padding:.7rem .8rem;border:2px solid var(--borda);border-radius:14px;background:var(--fundo)}
+.escrever textarea:focus{border-color:var(--pri-2);outline:none}
+.enviar{width:54px;height:54px;border-radius:50%;background:var(--pri);color:var(--pri-txt);font-size:1.3rem;flex:none}
+.acoes-cap{display:grid;grid-template-columns:repeat(5,1fr);gap:.35rem;margin-top:.45rem}
+.acoes-cap button{min-height:60px;border-radius:12px;background:var(--fundo);border:1.5px solid var(--borda);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.45rem;gap:.1rem}
+.acoes-cap button span{font-size:.72rem;font-weight:750;color:var(--suave)}
+.acoes-cap button:active{background:var(--borda)}
+.gravando{display:flex;align-items:center;gap:.6rem;padding:.4rem 0}
+.gravando .ponto{width:14px;height:14px;border-radius:50%;background:var(--grav);animation:pisca 1s infinite}
+@keyframes pisca{50%{opacity:.25}}
+.gravando .tempo{font-weight:800;font-variant-numeric:tabular-nums;flex:1}
+/* folhas (dialogos de baixo) */
+dialog.folha{border:none;padding:0;margin:auto auto 0;width:100%;max-width:760px;max-height:92vh;border-radius:20px 20px 0 0;background:var(--cartao);color:var(--texto)}
+dialog.folha::backdrop{background:rgba(5,15,25,.55)}
+dialog.folha .corpo{padding:1rem 1rem calc(1.2rem + env(safe-area-inset-bottom));overflow:auto;max-height:92vh}
+dialog.folha h2{margin:.1rem 0 .6rem;font-size:1.2rem}
+.alca{width:44px;height:5px;border-radius:3px;background:var(--borda);margin:0 auto .7rem}
+dialog.cheia{border:none;padding:0;margin:0;width:100vw;max-width:100vw;height:100vh;max-height:100vh;background:#000;color:#fff}
+dialog.cheia::backdrop{background:#000}
+.cheia-barra{position:absolute;left:0;right:0;display:flex;gap:.5rem;padding:.7rem;align-items:center;z-index:2}
+.cheia-barra.cima{top:0;padding-top:calc(.7rem + env(safe-area-inset-top));background:linear-gradient(rgba(0,0,0,.65),transparent)}
+.cheia-barra.baixo{bottom:0;padding-bottom:calc(.7rem + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.7));flex-wrap:wrap}
+.cheia-barra .btn.sec{color:#fff;border-color:#fff}
+.cheia .ico{width:48px;height:48px;border-radius:50%;font-size:1.4rem;color:#fff;background:rgba(255,255,255,.12)}
+#visor-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#marca-area{position:absolute;inset:0;display:grid;place-items:center;touch-action:none}
+#marca-canvas{max-width:100%;max-height:100%;touch-action:none}
+.cores{display:flex;gap:.5rem}
+.cores button{width:40px;height:40px;border-radius:50%;border:3px solid #fff}
+.cores button[aria-pressed="true"]{outline:3px solid #ffbf47;outline-offset:2px}
+#leitor-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mira{position:absolute;left:8%;right:8%;top:38%;height:24%;border:3px solid #ffd54a;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+.menu-lista button{display:flex;width:100%;align-items:center;gap:.8rem;min-height:56px;padding:.4rem .5rem;font-size:1.02rem;font-weight:650;border-bottom:1px solid var(--borda);text-align:left}
+.menu-lista button:last-child{border-bottom:none}
+.menu-lista button.perigo{color:var(--nok)}
+.menu-lista .ic{width:2rem;text-align:center;font-size:1.25rem}
+.aviso-topo{margin:.6rem 0;padding:.8rem .9rem;border-radius:12px;background:var(--cartao);border:2px solid var(--pri-2)}
+/* configuracoes */
+.cfg-item{padding:.9rem 1rem;border-bottom:1px solid var(--borda)}.cfg-item:last-child{border-bottom:none}
+.cfg-item .lin{display:flex;align-items:center;gap:.8rem;justify-content:space-between}
+.cfg-item .tt{font-weight:700}.cfg-item .ds{font-size:.85rem;color:var(--suave);margin-top:.15rem}
+.troca{appearance:none;width:52px;height:30px;border-radius:15px;background:var(--borda);position:relative;flex:none;cursor:pointer;transition:background .15s}
+.troca::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.troca:checked{background:var(--ok)}.troca:checked::after{left:25px}
+.segmentado{display:flex;border:2px solid var(--pri-2);border-radius:12px;overflow:hidden;margin-top:.5rem}
+.segmentado button{flex:1;min-height:44px;font-weight:700;color:var(--pri-2)}
+.segmentado button[aria-pressed="true"]{background:var(--pri-2);color:#fff}
+/* aviso flutuante */
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(11.5rem + env(safe-area-inset-bottom));z-index:30;background:#1d2b3a;color:#fff;border-radius:12px;padding:.75rem 1rem;max-width:92vw;width:max-content;display:flex;gap:1rem;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:.95rem}
+#toast.sem-comp{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
+#toast.erro{background:#8e1b1b}
+#toast button{color:#ffd54a;font-weight:800;min-height:36px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="in-camera" accept="image/*" capture="environment" hidden>
+<input type="file" id="in-galeria" accept="image/*" multiple hidden>
+<input type="file" id="in-arquivo" multiple hidden>
+<input type="file" id="in-backup" accept=".zip,application/zip" hidden>
+
+<dialog class="folha" id="folha"><div class="corpo"><div class="alca"></div><div id="folha-conteudo"></div></div></dialog>
+
+<dialog class="cheia" id="visor" aria-label="Foto">
+  <img id="visor-img" alt="">
+  <div class="cheia-barra cima"><button class="ico" data-fechar aria-label="Fechar">✕</button><div id="visor-hora" style="flex:1;font-weight:700"></div></div>
+  <div class="cheia-barra baixo">
+    <input class="campo" id="visor-legenda" placeholder="Legenda da foto" style="flex:1 1 100%;background:rgba(0,0,0,.45);color:#fff;border-color:rgba(255,255,255,.4)">
+    <button class="btn sec" id="visor-marcar">✏️ Marcar</button><button class="btn sec" id="visor-excluir">🗑 Excluir</button><button class="btn" id="visor-ok">✔ Pronto</button>
+  </div>
+</dialog>
+
+<dialog class="cheia" id="marcador" aria-label="Marcar na foto">
+  <div id="marca-area"><canvas id="marca-canvas"></canvas></div>
+  <div class="cheia-barra cima"><button class="ico" data-fechar aria-label="Cancelar">✕</button><div style="flex:1;font-weight:700">Marque com o dedo</div><button class="ico" id="marca-desfazer" aria-label="Desfazer">↶</button></div>
+  <div class="cheia-barra baixo"><div class="cores" id="marca-cores"></div><div style="flex:1"></div><button class="btn" id="marca-salvar">✔ Salvar</button></div>
+</dialog>
+
+<dialog class="cheia" id="leitor" aria-label="Ler código do veículo">
+  <video id="leitor-video" playsinline muted></video><div class="mira"></div>
+  <div class="cheia-barra cima"><button class="ico" data-fechar aria-label="Fechar">✕</button><div style="flex:1;font-weight:700">Aponte para o código (VIN)</div><button class="ico" id="leitor-luz" aria-label="Lanterna" hidden>🔦</button></div>
+  <div class="cheia-barra baixo"><div id="leitor-msg" style="flex:1">Procurando código…</div></div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script type="text/plain" id="codigo-carteiro">/**
+ * «Carteiro» do app Campo: recebe o bloco concluido no celular e envia por e-mail pela SUA conta Gmail.
+ * Configuracao (uma vez so):
+ *  1. Abra https://script.google.com com a sua conta Gmail → «Novo projeto».
+ *  2. Apague o que estiver lá, cole este código e troque a CHAVE abaixo por uma senha sua (ex.: 12 letras/números).
+ *  3. Salve → «Implantar» → «Nova implantação» → tipo «App da Web».
+ *     Executar como: «Eu»  ·  Quem pode acessar: «Qualquer pessoa»  → «Implantar» → autorize com a sua conta.
+ *  4. Copie o «URL do app da Web» (termina em /exec) e cole no app Campo: ⚙️ → E-mail → Endereço do carteiro.
+ *     No mesmo lugar, digite a mesma CHAVE. Toque em «Testar envio».
+ * Sem a chave certa nada é enviado. Limite do Gmail: cerca de 100 e-mails por dia e 25 MB por anexo.
+ */
+const CHAVE = 'TROQUE-ESTA-CHAVE';
+
+function doPost(e) {
+  try {
+    const d = JSON.parse(e.postData.contents);
+    if (CHAVE === 'TROQUE-ESTA-CHAVE' || d.chave !== CHAVE) return resposta({ ok: false, erro: 'chave inválida' });
+    const para = String(d.para || '').split(/[,;]/).map((x) => x.trim()).filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+    if (!para.length || para.length > 5) return resposta({ ok: false, erro: 'destinatário inválido' });
+    const msg = { to: para.join(','), subject: String(d.assunto || 'Campo').slice(0, 200), body: String(d.texto || ''), name: 'Campo' };
+    if (d.anexo_base64) {
+      msg.attachments = [Utilities.newBlob(Utilities.base64Decode(d.anexo_base64), 'application/zip', String(d.anexo_nome || 'bloco.zip'))];
+    }
+    MailApp.sendEmail(msg);
+    return resposta({ ok: true, restante: MailApp.getRemainingDailyQuota() });
+  } catch (err) {
+    return resposta({ ok: false, erro: String(err && err.message || err) });
+  }
+}
+
+function resposta(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+</script>
+
+<script>
+(() => {
+  'use strict';
+  const VERSAO_APP = '2.0';
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, props, filhos) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'class') e.className = v; else if (k === 'on') for (const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn);
+      else if (k.startsWith('aria-') || k.startsWith('data-') || k === 'role' || k === 'for') e.setAttribute(k, v); else e[k] = v;
+    }
+    (filhos || []).forEach((f) => f !== null && f !== undefined && f !== false && e.append(f));
+    return e;
+  };
+  const p2 = (n) => String(n).padStart(2, '0');
+  const agora = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); };
+  const hora = (iso) => (iso || '').slice(11, 16);
+  const dataBr = (iso) => (iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '');
+  const hoje = () => agora().slice(0, 10);
+  const quando = (iso) => (iso && iso.slice(0, 10) === hoje() ? 'hoje ' : dataBr(iso) + ' ') + hora(iso);
+  const tamanho = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
+  const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+  const ascii = (t, n) => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, n || 30);
+
+  // ---------- preferencias (por aparelho)
+  const PADRAO = { nome: '', qualidade: 'media', telaLigada: true, vibrar: true, tema: 'auto', pcEnd: '', pcCod: '', emails: [], emailPadrao: '', emailUrl: '', emailChave: '' };
+  const cfg = (() => { try { return { ...PADRAO, ...JSON.parse(localStorage.getItem('campo-cfg') || '{}') }; } catch (e) { return { ...PADRAO }; } })();
+  const salvarCfg = () => { try { localStorage.setItem('campo-cfg', JSON.stringify(cfg)); } catch (e) { /* sem storage */ } };
+  // link de configuracao pessoal: ...#cfg=<base64url de {emailUrl, emailChave, emails, emailPadrao, nome}>.
+  // E lido uma vez, guardado neste aparelho e apagado da barra de endereco (o segredo nao fica no historico).
+  let cfgAplicada = false;
+  (() => {
+    const m = location.hash.match(/^#cfg=([A-Za-z0-9_-]+)/);
+    if (!m) return;
+    try {
+      const txt = decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))));
+      const d = JSON.parse(txt);
+      ['emailUrl', 'emailChave', 'nome'].forEach((k) => { if (typeof d[k] === 'string' && d[k]) cfg[k] = d[k]; });
+      if (Array.isArray(d.emails)) d.emails.forEach((e) => { e = String(e).trim().toLowerCase(); if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && !cfg.emails.includes(e)) cfg.emails.push(e); });
+      if (d.emailPadrao && cfg.emails.includes(String(d.emailPadrao).toLowerCase())) cfg.emailPadrao = String(d.emailPadrao).toLowerCase();
+      salvarCfg(); cfgAplicada = true;
+    } catch (e) { /* link invalido: ignora */ }
+    history.replaceState(null, '', location.pathname + location.search + '#/');
+  })();
+  const lista = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
+  const lembrar = (k, valor, max) => {
+    if (!valor) return;
+    const l = [valor, ...lista(k).filter((x) => x.toLowerCase() !== valor.toLowerCase())].slice(0, max || 30);
+    try { localStorage.setItem(k, JSON.stringify(l)); } catch (e) { /* sem storage */ }
+  };
+  const aplicarTema = () => { if (cfg.tema === 'auto') document.documentElement.removeAttribute('data-tema'); else document.documentElement.dataset.tema = cfg.tema; };
+  aplicarTema();
+  const vibrar = (ms) => { if (cfg.vibrar && navigator.vibrate) navigator.vibrate(ms || 25); };
+
+  // ---------- aviso flutuante (com «Desfazer» quando cabe)
+  let toastTimer = null;
+  function toast(texto, opc) {
+    const t = $('#toast'); opc = opc || {};
+    t.replaceChildren(el('span', { textContent: texto }));
+    if (opc.acao) t.append(el('button', { textContent: opc.acao, on: { click: () => { t.hidden = true; opc.fn(); } } }));
+    t.className = (opc.erro ? 'erro ' : '') + (document.querySelector('.compositor') ? '' : 'sem-comp');
+    t.hidden = false; clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, opc.ms || (opc.acao ? 6000 : 3200));
+  }
+
+  // ---------- armazenamento no aparelho (IndexedDB): blocos e anexos separados
+  let db = null;
+  const abrirBanco = () => new Promise((ok, erro) => {
+    const r = indexedDB.open('campo', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('blocos', { keyPath: 'id' }); r.result.createObjectStore('anexos', { keyPath: 'id' }); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error);
+  });
+  const tx = (lojas, modo, fn) => new Promise((ok, erro) => {
+    const t = db.transaction(lojas, modo); let res;
+    Promise.resolve(fn(t)).then((v) => { res = v; });
+    t.oncomplete = () => ok(res); t.onerror = () => erro(t.error); t.onabort = () => erro(t.error || new Error('operação cancelada'));
+  });
+  const req = (r) => new Promise((ok, erro) => { r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error); });
+  const todosBlocos = () => tx(['blocos'], 'readonly', (t) => req(t.objectStore('blocos').getAll()));
+  const lerBloco = (id) => tx(['blocos'], 'readonly', (t) => req(t.objectStore('blocos').get(id)));
+  const gravarBloco = (b) => { b.atualizado_em = agora(); return tx(['blocos'], 'readwrite', (t) => { t.objectStore('blocos').put(b); }); };
+  const gravarAnexo = (id, blob) => tx(['anexos'], 'readwrite', (t) => { t.objectStore('anexos').put({ id, blob }); });
+  const lerAnexo = (id) => tx(['anexos'], 'readonly', (t) => req(t.objectStore('anexos').get(id))).then((r) => (r ? r.blob : null));
+  const apagarAnexos = (ids) => tx(['anexos'], 'readwrite', (t) => { ids.forEach((i) => t.objectStore('anexos').delete(i)); });
+  async function apagarBloco(b) {
+    await apagarAnexos(b.registros.filter((r) => r.anexo).map((r) => r.anexo.id));
+    await tx(['blocos'], 'readwrite', (t) => { t.objectStore('blocos').delete(b.id); });
+  }
+  const urls = new Map();                                     // miniaturas ja carregadas (id do anexo -> url)
+  async function urlDe(anexo) {
+    if (urls.has(anexo.id)) return urls.get(anexo.id);
+    const blob = await lerAnexo(anexo.id); if (!blob) return '';
+    const u = URL.createObjectURL(blob); urls.set(anexo.id, u); return u;
+  }
+  const esquecerUrl = (id) => { if (urls.has(id)) { URL.revokeObjectURL(urls.get(id)); urls.delete(id); } };
+
+  // ---------- contagens e textos
+  function contar(b) {
+    const c = { nota: 0, foto: 0, audio: 0, arquivo: 0, veiculos: new Set() };
+    b.registros.forEach((r) => { if (r.tipo in c) c[r.tipo]++; if (r.veiculo) c.veiculos.add(r.veiculo); });
+    return c;
+  }
+  const ROT_ST = { ok: '✅ OK', atencao: '⚠️ Atenção', nok: '❌ NOK' };
+  const estado = (b) => (!b.fechado_em ? 'aberto' : b.email_pendente ? 'fila' : b.email_enviado_em ? 'email' : b.enviado_em ? 'enviado' : 'salvo');
+  const ROT_ESTADO = { aberto: 'Em andamento', salvo: '📁 Salvo', enviado: '✔ No PC', email: '✉️ Enviado', fila: '⏳ E-mail na fila' };
+
+  // ---------- navegacao (o botao voltar do Android funciona)
+  const rota = () => { const h = location.hash.replace(/^#\/?/, ''); const [t, id] = h.split('/'); return { tela: t || 'inicio', id }; };
+  addEventListener('hashchange', () => { fecharDialogos(); render(); });
+  const ir = (h) => { voltando.then(() => { location.hash = h; }); };
+  let telaLigada = null;
+  async function manterTela(sim) {
+    try {
+      if (sim && cfg.telaLigada && 'wakeLock' in navigator && !telaLigada) { telaLigada = await navigator.wakeLock.request('screen'); telaLigada.addEventListener('release', () => { telaLigada = null; }); }
+      if (!sim && telaLigada) { await telaLigada.release(); telaLigada = null; }
+    } catch (e) { /* aparelho nao deixa: segue normal */ }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && rota().tela === 'bloco') manterTela(true); });
+
+  async function render() {
+    const r = rota();
+    if (r.tela !== 'bloco') { manterTela(false); pararGravacao(true); urls.forEach((u) => URL.revokeObjectURL(u)); urls.clear(); }
+    if (r.tela === 'bloco' && r.id) return telaBloco(r.id);
+    if (r.tela === 'config') return telaConfig();
+    return telaInicio();
+  }
+
+  // ---------- tela inicial
+  async function telaInicio() {
+    const blocos = (await todosBlocos()).sort((a, b) => (b.atualizado_em || '').localeCompare(a.atualizado_em || ''));
+    const abertos = blocos.filter((b) => !b.fechado_em), fechados = blocos.filter((b) => b.fechado_em);
+    const cartao = (b) => {
+      const c = contar(b), st = estado(b);
+      return el('button', { class: 'cartao bloco-card', on: { click: () => ir('#/bloco/' + b.id) } }, [
+        el('span', { class: 'selo ' + st, textContent: ROT_ESTADO[st] }),
+        el('div', { class: 't', textContent: b.tema || '(sem tema)' }),
+        b.atividade ? el('div', { class: 'a', textContent: '→ ' + b.atividade }) : null,
+        el('div', { class: 'm' }, [el('span', { textContent: '🕑 ' + quando(b.atualizado_em || b.criado_em) }),
+          c.veiculos.size ? el('span', { textContent: '🚗 ' + c.veiculos.size }) : null, c.nota ? el('span', { textContent: '📝 ' + c.nota }) : null,
+          c.foto ? el('span', { textContent: '📷 ' + c.foto }) : null, c.audio ? el('span', { textContent: '🎤 ' + c.audio }) : null,
+          c.arquivo ? el('span', { textContent: '📎 ' + c.arquivo }) : null])]);
+    };
+    const corpo = el('main', { class: 'tela' });
+    if (await temVersaoAntiga() && !lista('campo-migrado').length) corpo.append(el('div', { class: 'aviso-topo' }, [
+      el('b', { textContent: 'Blocos da página antiga encontrados. ' }), el('span', { textContent: 'Traga-os para o app novo.' }),
+      el('div', { style: 'margin-top:.6rem' }, [el('button', { class: 'btn sec', textContent: 'Importar agora', on: { click: migrar } })])]));
+    if (!blocos.length) corpo.append(el('div', { class: 'vazio' }, [el('div', { class: 'grande', textContent: '📋' }),
+      el('p', { innerHTML: '' }, [el('b', { textContent: 'Nenhum registro ainda.' })]),
+      el('p', { textContent: 'Toque em «Novo bloco» para começar a registrar uma passagem: anotações, fotos, áudios e veículos.' })]));
+    if (abertos.length) corpo.append(el('div', { class: 'secao-tit', textContent: 'Em andamento (' + abertos.length + ')' }), ...abertos.map(cartao));
+    if (fechados.length) corpo.append(el('div', { class: 'secao-tit', textContent: 'Concluídos (' + fechados.length + ')' }), ...fechados.map(cartao));
+    $('#app').replaceChildren(
+      el('header', { class: 'topo' }, [el('h1', { textContent: '📋 Campo' }), el('button', { class: 'ico', 'aria-label': 'Configurações', textContent: '⚙️', on: { click: () => ir('#/config') } })]),
+      corpo, el('button', { class: 'fab', on: { click: novoBloco } }, [el('span', { textContent: '＋', style: 'font-size:1.5rem' }), 'Novo bloco']));
+  }
+
+  // ---------- folhas (dialogos de baixo) e dialogos de tela cheia
+  // Cada dialogo aberto ganha uma entrada no historico: o «voltar» do Android fecha o dialogo em vez de sair da tela.
+  let voltando = Promise.resolve(), ignorarPop = 0;
+  function voltarDoDialogo() {
+    if (!(history.state && history.state.dialogo)) return;
+    voltando = new Promise((ok) => { const f = () => { removeEventListener('popstate', f); ok(); }; addEventListener('popstate', f); });
+    ignorarPop++; history.back();
+  }
+  function fechar(d) { if (!d.open) return; d.dataset.manual = '1'; d.close(); voltarDoDialogo(); }
+  async function abrirDialogo(d) { await voltando; if (!d.open) { d.showModal(); history.pushState({ dialogo: 1 }, ''); } }
+  async function abrirFolha(titulo, conteudo, aoFechar) {
+    await voltando;
+    const d = $('#folha');
+    $('#folha-conteudo').replaceChildren(el('h2', { textContent: titulo }), ...conteudo);
+    d.onclose = () => { if (aoFechar) aoFechar(); };
+    await abrirDialogo(d);
+    const foco = d.querySelector('[autofocus]'); if (foco) setTimeout(() => foco.focus(), 50);
+  }
+  const fecharFolha = () => fechar($('#folha'));
+  const abrirCheia = abrirDialogo;
+  function fecharDialogos() { document.querySelectorAll('dialog[open]').forEach((d) => { d.dataset.porPop = '1'; d.close(); }); }
+  addEventListener('popstate', () => {
+    if (ignorarPop) { ignorarPop--; return; }
+    const aberto = [...document.querySelectorAll('dialog[open]')].pop();
+    if (aberto) { aberto.dataset.porPop = '1'; aberto.close(); }
+  });
+  ['#folha', '#visor', '#marcador', '#leitor'].forEach((sel) => $(sel).addEventListener('close', (ev) => {
+    const d = ev.target;
+    if (d.dataset.manual || d.dataset.porPop) { delete d.dataset.manual; delete d.dataset.porPop; return; }
+    voltarDoDialogo();                                // fechado pelo Esc/gesto do sistema
+  }));
+  document.querySelectorAll('[data-fechar]').forEach((b) => b.addEventListener('click', () => fechar(b.closest('dialog'))));
+  $('#folha').addEventListener('click', (ev) => { if (ev.target === $('#folha')) fecharFolha(); });     // toque fora fecha
+  function confirmar(titulo, texto, rotulo, perigo) {
+    return new Promise((ok) => {
+      let resp = false;
+      abrirFolha(titulo, [el('p', { textContent: texto }), el('div', { class: 'linha', style: 'margin-top:1rem' }, [
+        el('button', { class: 'btn sec', textContent: 'Cancelar', on: { click: fecharFolha } }),
+        el('button', { class: 'btn' + (perigo ? ' perigo' : ''), textContent: rotulo, on: { click: () => { resp = true; fecharFolha(); } } })])], () => ok(resp));
+    });
+  }
+  const chipsDe = (valores, alvo, aoEscolher) => el('div', { class: 'chips' }, valores.slice(0, 8).map((v) => el('button', { class: 'chip', type: 'button', textContent: v,
+    on: { click: () => { alvo.value = v; if (aoEscolher) aoEscolher(v); vibrar(10); } } })));
+
+  // ---------- novo bloco / editar dados
+  function formDados(b, aoSalvar, rotulo) {
+    const tema = el('input', { class: 'campo', id: 'f-tema', value: b ? b.tema : '', maxLength: 200, placeholder: 'Ex.: Passagem linha 2 — turno A', autocomplete: 'off', autofocus: true });
+    const ativ = el('input', { class: 'campo', id: 'f-ativ', value: b ? b.atividade || '' : '', maxLength: 200, placeholder: 'Nome como está no PC (opcional)', autocomplete: 'off' });
+    const email = el('select', { class: 'campo', id: 'f-email' }, [el('option', { value: '', textContent: 'Não enviar por e-mail' }),
+      ...cfg.emails.map((e) => el('option', { value: e, textContent: e + (e === cfg.emailPadrao ? ' (padrão)' : '') }))]);
+    email.value = b ? (b.email || '') : (cfg.emails.includes(cfg.emailPadrao) ? cfg.emailPadrao : '');
+    const ir2 = async () => { if (!tema.value.trim()) { tema.focus(); toast('Dê um tema ao bloco.', { erro: true }); return; } await aoSalvar(tema.value.trim(), ativ.value.trim(), email.value); };
+    tema.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ativ.focus(); } });
+    ativ.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ir2(); } });
+    return [el('label', { class: 'rot', for: 'f-tema', textContent: 'Tema' }), tema, chipsDe(lista('campo-temas'), tema),
+      el('label', { class: 'rot', for: 'f-ativ', textContent: 'Atividade no PC' }), ativ, chipsDe(lista('campo-atividades'), ativ),
+      el('p', { class: 'dica', textContent: 'Se o nome bater com uma atividade do PC, o bloco entra nela sozinho ao plugar o cabo.' }),
+      el('label', { class: 'rot', for: 'f-email', textContent: '✉️ Enviar por e-mail para' }), email,
+      el('button', { class: 'btn largo', style: 'margin-top:1rem', textContent: rotulo, on: { click: ir2 } })];
+  }
+  function novoBloco() {
+    abrirFolha('Novo bloco', formDados(null, async (tema, atividade, email) => {
+      const b = { id: novoId(), tema, atividade, email, criado_em: agora(), fechado_em: null, enviado_em: null, veiculo: '', registros: [] };
+      lembrar('campo-temas', tema); lembrar('campo-atividades', atividade);
+      await gravarBloco(b); fecharFolha(); vibrar(); ir('#/bloco/' + b.id);
+    }, 'Começar'));
+  }
+
+  // ---------- tela do bloco (linha do tempo + captura)
+  let atual = null;
+  async function telaBloco(id) {
+    const b = await lerBloco(id);
+    if (!b) { ir('#/'); return; }
+    atual = b;
+    const aberto = !b.fechado_em;
+    manterTela(aberto);
+    const topo = el('header', { class: 'topo' }, [
+      el('button', { class: 'ico', 'aria-label': 'Voltar', textContent: '←', on: { click: () => ir('#/') } }),
+      el('h1', { textContent: b.tema }),
+      aberto ? el('button', { class: 'btn', style: 'min-height:42px;background:#fff;color:var(--pri);padding:.4rem .8rem', textContent: '✔ Concluir', on: { click: concluir } }) : null,
+      el('button', { class: 'ico', 'aria-label': 'Mais opções', textContent: '⋮', on: { click: menuBloco } })]);
+    const faixa = el('div', { class: 'faixa-info' }, [
+      el('button', { class: 'pilula', on: { click: editarDados } }, [b.atividade ? '→ ' + b.atividade : '→ Atividade: escolher no PC']),
+      aberto || b.veiculo ? el('button', { class: 'pilula veiculo' + (b.veiculo ? '' : ' vazio-v'), disabled: !aberto, on: { click: escolherVeiculo } },
+        ['🚗 ', el('span', { class: 'v', textContent: b.veiculo || 'Definir veículo' })]) : null,
+      b.email ? el('button', { class: 'pilula', disabled: !aberto, on: { click: editarDados } }, ['✉️ ' + b.email.split('@')[0]]) : null]);
+    const linha = el('ol', { class: 'linha-tempo', id: 'linha' });
+    const blocos = [topo, faixa];
+    if (!aberto) blocos.push(el('div', { class: 'fechado-aviso' }, [el('b', { textContent: '✔ Concluído ' + quando(b.fechado_em) + '. ' }),
+      el('span', { textContent: b.enviado_em ? 'Enviado ao PC.' : 'Arquivo salvo na pasta Download: plugue o celular no PC (Transferência de arquivos) e ele é copiado sozinho.' }),
+      b.email_enviado_em ? el('p', { style: 'margin:.5rem 0 0;font-weight:700;color:var(--ok)', textContent: '✉️ Enviado por e-mail ' + quando(b.email_enviado_em) + ' para ' + b.email_enviado_para }) : null,
+      b.email_pendente ? el('p', { style: 'margin:.5rem 0 0;font-weight:700;color:var(--atencao)', textContent: '⏳ E-mail na fila para ' + b.email + ': sai sozinho quando houver internet.' }) : null,
+      el('button', { class: 'btn largo', style: 'margin-top:.7rem', textContent: '✉️ Enviar por e-mail' + (b.email ? ' para ' + b.email : ''), on: { click: () => enviarEmail(atual) } }),
+      el('div', { class: 'linha', style: 'margin-top:.7rem' }, [el('button', { class: 'btn sec', textContent: '⬇ Salvar de novo', on: { click: () => salvarArquivo(atual, true) } }),
+        el('button', { class: 'btn sec', textContent: '✎ Reabrir', on: { click: reabrir } })])]));
+    blocos.push(el('main', { style: 'max-width:760px;margin:0 auto;padding-bottom:' + (aberto ? '15rem' : '2rem') }, [linha]));
+    if (aberto) blocos.push(compositor());
+    $('#app').replaceChildren(...blocos);
+    await desenharLinha();
+    if (aberto) window.scrollTo(0, document.body.scrollHeight);
+  }
+  async function desenharLinha() {
+    const b = atual, linha = $('#linha'); if (!linha) return;
+    if (!b.registros.length) { linha.replaceChildren(el('div', { class: 'vazio' }, [el('div', { class: 'grande', textContent: b.fechado_em ? '🗂' : '✍️' }),
+      el('p', { textContent: b.fechado_em ? 'Bloco sem registros.' : 'Defina o veículo e registre: escreva, tire fotos, grave áudio ou marque OK / Atenção / NOK.' })])); return; }
+    const itens = [];
+    for (const r of b.registros) {
+      if (r.tipo === 'veiculo') { itens.push(el('li', { class: 'divisor' }, [el('span', {}, ['🚗 ', el('span', { class: 'v', textContent: r.texto }), ' · ' + hora(r.quando)])])); continue; }
+      const cab = el('div', { class: 'h' }, [el('span', { textContent: hora(r.quando) }), r.status ? el('span', { textContent: ROT_ST[r.status] }) : null,
+        r.tipo === 'foto' ? el('span', { textContent: '📷 foto' + (r.marcada ? ' marcada' : '') }) : r.tipo === 'audio' ? el('span', { textContent: '🎤 áudio' + (r.duracao ? ' ' + r.duracao + 's' : '') }) : null]);
+      const cont = el('div', { class: 'conteudo' }, [cab]);
+      if (r.texto && !(r.status && r.texto === ROT_ST[r.status])) cont.append(el('div', { class: 'tx', textContent: r.texto }));
+      if (r.tipo === 'foto') cont.append(el('img', { alt: r.texto || 'Foto', loading: 'lazy', src: await urlDe(r.anexo) }));
+      if (r.tipo === 'audio') cont.append(el('audio', { controls: true, preload: 'none', src: await urlDe(r.anexo) }));
+      if (r.tipo === 'arquivo') cont.append(el('div', { class: 'arq' }, [el('span', { textContent: '📎' }), el('span', { textContent: r.anexo.nome + ' · ' + tamanho(r.anexo.tamanho) })]));
+      const li = el('li', { class: 'reg' + (r.status ? ' st-' + r.status : '') }, [
+        el('button', { class: 'reg-tocar', 'aria-label': 'Abrir registro das ' + hora(r.quando), on: { click: () => abrirRegistro(r) } }), cont]);
+      itens.push(li);
+    }
+    linha.replaceChildren(...itens);
+  }
+  function compositor() {
+    const tx = el('textarea', { id: 'c-texto', rows: 1, placeholder: 'Anotar… (vira legenda se tirar foto)', 'aria-label': 'Anotação' });
+    tx.addEventListener('input', () => { tx.style.height = 'auto'; tx.style.height = Math.min(tx.scrollHeight, 144) + 'px'; });
+    const enviar = el('button', { class: 'enviar', 'aria-label': 'Salvar anotação', textContent: '➤', on: { click: () => salvarNota() } });
+    const st = (k, cls) => el('button', { class: cls, textContent: ROT_ST[k], on: { click: () => salvarNota(k) } });
+    const acao = (ic, rot, fn) => el('button', { 'aria-label': rot, on: { click: fn } }, [ic, el('span', { textContent: rot })]);
+    return el('div', { class: 'compositor', id: 'compositor' }, [el('div', { class: 'interno' }, [
+      el('div', { class: 'status-rapido' }, [st('ok', 'st-b-ok'), st('atencao', 'st-b-atencao'), st('nok', 'st-b-nok')]),
+      el('div', { id: 'c-normal' }, [el('div', { class: 'escrever' }, [tx, enviar]),
+        el('div', { class: 'acoes-cap' }, [acao('📷', 'Foto', () => $('#in-camera').click()), acao('🖼️', 'Galeria', () => $('#in-galeria').click()),
+          acao('🎤', 'Áudio', iniciarGravacao), acao('🚗', 'Veículo', escolherVeiculo), acao('📎', 'Arquivo', () => $('#in-arquivo').click())])]),
+      el('div', { id: 'c-gravando', class: 'gravando', hidden: true }, [el('span', { class: 'ponto' }), el('span', { class: 'tempo', id: 'c-tempo', textContent: 'Gravando 0:00' }),
+        el('button', { class: 'btn sec', textContent: 'Cancelar', on: { click: () => pararGravacao(true) } }), el('button', { class: 'btn', textContent: '■ Salvar', on: { click: () => pararGravacao(false) } })])])]);
+  }
+  const textoDigitado = () => { const t = $('#c-texto'); const v = t ? t.value.trim() : ''; if (t) { t.value = ''; t.style.height = 'auto'; } return v; };
+  async function adicionar(reg) {
+    reg.id = novoId(); reg.quando = reg.quando || agora(); reg.veiculo = atual.veiculo || '';
+    atual.registros.push(reg);
+    try { await gravarBloco(atual); } catch (e) { atual.registros.pop(); toast('Não foi possível salvar no aparelho: ' + e.message, { erro: true }); return null; }
+    vibrar(); await desenharLinha(); window.scrollTo(0, document.body.scrollHeight);
+    return reg;
+  }
+  async function salvarNota(status) {
+    const texto = textoDigitado();
+    if (!texto && !status) { $('#c-texto').focus(); return; }
+    if (status && !atual.veiculo) toast('Dica: defina o veículo (🚗) para o OK/NOK ficar ligado a ele.');
+    await adicionar({ tipo: 'nota', texto: texto || ROT_ST[status], status: status || null });
+  }
+
+  // ---------- veiculo da vez (VIN / chassi / numero)
+  function escolherVeiculo() {
+    if (!atual || atual.fechado_em) return;
+    const inp = el('input', { class: 'campo', id: 'f-veic', value: '', maxLength: 40, placeholder: 'VIN, chassi ou número', autocomplete: 'off', autocapitalize: 'characters', autofocus: true,
+      style: 'font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.15rem;letter-spacing:.04em' });
+    const info = el('p', { class: 'dica' });
+    const validar = () => { const v = inp.value.trim().toUpperCase(); info.textContent = !v ? '' : /^[A-HJ-NPR-Z0-9]{17}$/.test(v) ? '✓ Formato de VIN (17 caracteres)' : v.length + ' caractere(s)'; };
+    inp.addEventListener('input', validar);
+    const definir = async (v) => {
+      v = (v || '').trim().toUpperCase();
+      if (v === (atual.veiculo || '')) { fecharFolha(); return; }
+      atual.veiculo = v; lembrar('campo-veiculos', v, 12);
+      if (v) { atual.registros.push({ id: novoId(), tipo: 'veiculo', texto: v, quando: agora(), veiculo: v }); }
+      await gravarBloco(atual); fecharFolha(); vibrar(); telaBloco(atual.id);
+    };
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); definir(inp.value); } });
+    const conteudo = [el('label', { class: 'rot', for: 'f-veic', textContent: 'Veículo da vez' }), inp, info];
+    if ('BarcodeDetector' in window) conteudo.push(el('button', { class: 'btn sec largo', style: 'margin-top:.5rem', textContent: '📷 Ler código de barras / QR', on: { click: () => lerCodigo((v) => { inp.value = v; validar(); definir(v); }) } }));
+    const recentes = lista('campo-veiculos');
+    if (recentes.length) conteudo.push(el('div', { class: 'dica', textContent: 'Recentes:' }), chipsDe(recentes, inp, (v) => definir(v)));
+    conteudo.push(el('div', { class: 'linha', style: 'margin-top:1rem' }, [
+      atual.veiculo ? el('button', { class: 'btn sec', textContent: 'Sem veículo', on: { click: () => definir('') } }) : null,
+      el('button', { class: 'btn', textContent: 'Definir', on: { click: () => definir(inp.value) } })]));
+    conteudo.push(el('p', { class: 'dica', textContent: 'Tudo que você registrar depois fica ligado a este veículo, até trocar.' }));
+    abrirFolha('🚗 Veículo', conteudo);
+  }
+  let leitorStream = null, leitorLaco = null;
+  async function lerCodigo(aoLer) {
+    const d = $('#leitor'), video = $('#leitor-video');
+    const parar = () => { clearInterval(leitorLaco); if (leitorStream) leitorStream.getTracks().forEach((t) => t.stop()); leitorStream = null; };
+    d.onclose = parar;
+    try {
+      leitorStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 } }, audio: false });
+    } catch (e) { toast('Sem acesso à câmera: ' + e.message, { erro: true }); return; }
+    abrirCheia(d);
+    video.srcObject = leitorStream; await video.play().catch(() => {});
+    const trilha = leitorStream.getVideoTracks()[0], caps = trilha.getCapabilities ? trilha.getCapabilities() : {};
+    const luz = $('#leitor-luz'); luz.hidden = !caps.torch; let ligada = false;
+    luz.onclick = () => { ligada = !ligada; trilha.applyConstraints({ advanced: [{ torch: ligada }] }).catch(() => {}); };
+    let formatos = ['code_39', 'code_128', 'data_matrix', 'qr_code', 'pdf417'];
+    try { const sup = await BarcodeDetector.getSupportedFormats(); formatos = formatos.filter((f) => sup.includes(f)); } catch (e) { /* usa a lista */ }
+    const det = new BarcodeDetector({ formats: formatos });
+    leitorLaco = setInterval(async () => {
+      if (video.readyState < 2) return;
+      try {
+        const achados = await det.detect(video);
+        const v = achados.map((a) => a.rawValue.trim()).find((x) => x);
+        if (v) { vibrar(60); parar(); fechar(d); aoLer(v.replace(/^I/, '').slice(0, 40)); }
+      } catch (e) { /* tenta no proximo quadro */ }
+    }, 250);
+  }
+
+  // ---------- fotos, galeria, arquivos
+  const LIMITES = { alta: [2560, 0.9], media: [1600, 0.82] };
+  async function reduzir(file) {
+    if (cfg.qualidade === 'original' || !/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type)) return file;
+    try {
+      const img = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const [max, q] = LIMITES[cfg.qualidade] || LIMITES.media, f = Math.min(1, max / Math.max(img.width, img.height));
+      const c = el('canvas', { width: Math.round(img.width * f), height: Math.round(img.height * f) });
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', q));
+      return blob && blob.size < file.size ? blob : file;
+    } catch (e) { return file; }
+  }
+  async function guardarArquivos(files, tipoPadrao) {
+    const legenda = textoDigitado();
+    let n = 0;
+    for (const f of files) {
+      const foto = tipoPadrao === 'foto' || (f.type || '').startsWith('image/');
+      const blob = foto ? await reduzir(f) : f;
+      const id = novoId(), nome = foto ? 'foto_' + agora().slice(11).replace(/:/g, '') + '.jpg' : (f.name || 'arquivo');
+      try { await gravarAnexo(id, blob); } catch (e) { toast('Sem espaço no aparelho para salvar: ' + e.message, { erro: true }); break; }
+      const r = await adicionar({ tipo: foto ? 'foto' : 'arquivo', texto: n === 0 ? legenda : '', anexo: { id, nome: foto && blob !== f ? nome : (f.name || nome), tipo: blob.type || f.type, tamanho: blob.size } });
+      if (r) n++;
+    }
+    if (n === 1 && tipoPadrao === 'foto') {
+      const ultimo = atual.registros[atual.registros.length - 1];
+      toast('Foto salva.', { acao: '✏️ Marcar', fn: () => marcarFoto(ultimo) });
+    } else if (n) toast(n + (tipoPadrao === 'arquivo' ? ' arquivo(s) salvo(s).' : ' foto(s) salva(s).'));
+  }
+  $('#in-camera').addEventListener('change', (e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) guardarArquivos(f, 'foto'); });
+  $('#in-galeria').addEventListener('change', (e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) guardarArquivos(f, 'foto'); });
+  $('#in-arquivo').addEventListener('change', (e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) guardarArquivos(f, 'arquivo'); });
+
+  // ---------- audio
+  let gravador = null, pedacos = [], inicioGrav = 0, relogioGrav = null, descartar = false;
+  async function iniciarGravacao() {
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toast('Este aparelho não grava áudio aqui. Use o microfone do teclado para ditar.', { erro: true }); return; }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast('Sem acesso ao microfone: ' + e.message, { erro: true }); return; }
+    const tipo = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
+    gravador = new MediaRecorder(stream, tipo ? { mimeType: tipo } : undefined); pedacos = []; descartar = false;
+    gravador.ondataavailable = (e) => { if (e.data.size) pedacos.push(e.data); };
+    gravador.onstop = async () => {
+      stream.getTracks().forEach((t) => t.stop()); clearInterval(relogioGrav);
+      const dur = Math.round((Date.now() - inicioGrav) / 1000);
+      $('#c-normal') && ($('#c-normal').hidden = false); $('#c-gravando') && ($('#c-gravando').hidden = true);
+      if (descartar || !pedacos.length) { gravador = null; return; }
+      const blob = new Blob(pedacos, { type: gravador.mimeType || 'audio/webm' }); gravador = null;
+      const ext = /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
+      const id = novoId();
+      await gravarAnexo(id, blob);
+      await adicionar({ tipo: 'audio', texto: textoDigitado(), duracao: dur, anexo: { id, nome: 'audio_' + agora().slice(11).replace(/:/g, '') + '.' + ext, tipo: blob.type, tamanho: blob.size } });
+      toast('Áudio salvo (' + dur + 's).');
+    };
+    gravador.start(1000); inicioGrav = Date.now(); vibrar(40);
+    $('#c-normal').hidden = true; $('#c-gravando').hidden = false;
+    relogioGrav = setInterval(() => { const s = Math.round((Date.now() - inicioGrav) / 1000); $('#c-tempo').textContent = 'Gravando ' + Math.floor(s / 60) + ':' + p2(s % 60); }, 500);
+  }
+  function pararGravacao(cancelar) { if (gravador && gravador.state !== 'inactive') { descartar = !!cancelar; gravador.stop(); } }
+
+  // ---------- abrir um registro: foto em tela cheia / editar nota
+  async function abrirRegistro(r) {
+    const fechado = !!atual.fechado_em;
+    if (r.tipo === 'foto') {
+      const d = $('#visor'); $('#visor-img').src = await urlDe(r.anexo); $('#visor-hora').textContent = hora(r.quando) + (r.veiculo ? ' · 🚗 ' + r.veiculo : '');
+      $('#visor-legenda').value = r.texto || ''; $('#visor-legenda').disabled = fechado;
+      $('#visor-marcar').hidden = $('#visor-excluir').hidden = fechado;
+      $('#visor-ok').onclick = async () => { if (!fechado && $('#visor-legenda').value.trim() !== (r.texto || '')) { r.texto = $('#visor-legenda').value.trim(); await gravarBloco(atual); await desenharLinha(); } fechar(d); };
+      $('#visor-marcar').onclick = () => { fechar(d); marcarFoto(r); };
+      $('#visor-excluir').onclick = () => { fechar(d); excluirRegistro(r); };
+      abrirCheia(d); return;
+    }
+    const tx = el('textarea', { class: 'campo', rows: 4, value: r.texto || '', disabled: fechado, autofocus: !fechado });
+    const conteudo = [el('p', { class: 'dica', textContent: quando(r.quando) + (r.veiculo ? ' · 🚗 ' + r.veiculo : '') + (r.status ? ' · ' + ROT_ST[r.status] : '') })];
+    if (r.tipo === 'audio') conteudo.push(el('audio', { controls: true, src: await urlDe(r.anexo), style: 'width:100%' }));
+    if (r.tipo === 'arquivo') conteudo.push(el('p', { textContent: '📎 ' + r.anexo.nome + ' · ' + tamanho(r.anexo.tamanho) }));
+    conteudo.push(el('label', { class: 'rot', textContent: r.tipo === 'nota' ? 'Texto' : 'Legenda' }), tx);
+    if (!fechado) conteudo.push(el('div', { class: 'linha', style: 'margin-top:1rem' }, [
+      el('button', { class: 'btn perigo', textContent: '🗑 Excluir', on: { click: () => { fecharFolha(); excluirRegistro(r); } } }),
+      el('button', { class: 'btn', textContent: 'Salvar', on: { click: async () => { r.texto = tx.value.trim(); await gravarBloco(atual); fecharFolha(); await desenharLinha(); } } })]));
+    abrirFolha(r.tipo === 'nota' ? 'Anotação' : r.tipo === 'audio' ? 'Áudio' : 'Arquivo', conteudo);
+  }
+  async function excluirRegistro(r) {
+    const i = atual.registros.indexOf(r); if (i < 0) return;
+    atual.registros.splice(i, 1); await gravarBloco(atual); await desenharLinha();
+    let desfeito = false;
+    toast('Registro excluído.', { acao: 'Desfazer', fn: async () => { desfeito = true; atual.registros.splice(i, 0, r); await gravarBloco(atual); await desenharLinha(); } });
+    if (r.anexo) setTimeout(async () => { if (!desfeito && !atual.registros.includes(r)) { esquecerUrl(r.anexo.id); await apagarAnexos([r.anexo.id]); } }, 6500);
+  }
+
+  // ---------- marcar na foto com o dedo
+  async function marcarFoto(r) {
+    await voltando;
+    const d = $('#marcador'), cv = $('#marca-canvas'), ctx = cv.getContext('2d');
+    const img = await createImageBitmap(await lerAnexo(r.anexo.id));
+    cv.width = img.width; cv.height = img.height;
+    const tracos = []; let cor = '#ff1744', atualT = null;
+    const largura = Math.max(4, Math.round(Math.max(img.width, img.height) / 160));
+    const desenhar = () => { ctx.drawImage(img, 0, 0); tracos.forEach((t) => { ctx.strokeStyle = t.cor; ctx.lineWidth = largura; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); t.p.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); }); };
+    const ponto = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * cv.width / b.width, (e.clientY - b.top) * cv.height / b.height]; };
+    cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); atualT = { cor, p: [ponto(e)] }; tracos.push(atualT); };
+    cv.onpointermove = (e) => { if (atualT) { atualT.p.push(ponto(e)); desenhar(); } };
+    cv.onpointerup = cv.onpointercancel = () => { atualT = null; };
+    $('#marca-desfazer').onclick = () => { tracos.pop(); desenhar(); };
+    $('#marca-cores').replaceChildren(...['#ff1744', '#ffd600', '#ffffff', '#00e676'].map((c) => {
+      const b = el('button', { 'aria-label': 'Cor', 'aria-pressed': String(c === cor), style: 'background:' + c });
+      b.addEventListener('click', () => { cor = c; $('#marca-cores').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
+      return b;
+    }));
+    $('#marca-salvar').onclick = async () => {
+      if (!tracos.length) { fechar(d); return; }
+      const blob = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.88));
+      await gravarAnexo(r.anexo.id, blob); esquecerUrl(r.anexo.id);
+      r.anexo.tamanho = blob.size; r.anexo.tipo = 'image/jpeg'; r.marcada = true;
+      await gravarBloco(atual); fechar(d); vibrar(); await desenharLinha(); toast('Marcação salva na foto.');
+    };
+    desenhar(); abrirCheia(d);
+  }
+
+  // ---------- menu do bloco, dados, concluir, reabrir, excluir
+  function menuBloco() {
+    const b = atual, aberto = !b.fechado_em;
+    const item = (ic, txt, fn, perigo) => el('button', { class: perigo ? 'perigo' : '', on: { click: () => { fecharFolha(); voltando.then(fn); } } }, [el('span', { class: 'ic', textContent: ic }), txt]);
+    const itens = [item('✎', 'Editar tema e atividade', editarDados)];
+    if (aberto) itens.push(item('✔', 'Concluir e salvar arquivo', concluir), item('✉️', 'Concluir e enviar por e-mail', () => concluir(true)));
+    else itens.push(item('✉️', 'Enviar por e-mail' + (b.email ? ' para ' + b.email : ''), () => enviarEmail(b)));
+    if (!aberto) itens.push(item('⬇', 'Salvar o arquivo de novo', () => salvarArquivo(b, true)), item('✎', 'Reabrir para editar', reabrir));
+    if (navigator.canShare) itens.push(item('↗', 'Compartilhar arquivo (e-mail, Bluetooth…)', () => compartilhar(b)));
+    if (cfg.pcEnd && cfg.pcCod && b.fechado_em) itens.push(item('📶', 'Enviar ao PC pelo Wi-Fi', () => enviarWifi([b])));
+    itens.push(item('🗑', 'Excluir bloco', excluirBloco, true));
+    abrirFolha(b.tema, [el('div', { class: 'menu-lista' }, itens)]);
+  }
+  function editarDados() {
+    if (atual.fechado_em) { toast('Reabra o bloco para editar.'); return; }
+    abrirFolha('Tema e atividade', formDados(atual, async (tema, atividade, email) => {
+      atual.tema = tema; atual.atividade = atividade; atual.email = email; lembrar('campo-temas', tema); lembrar('campo-atividades', atividade);
+      await gravarBloco(atual); fecharFolha(); telaBloco(atual.id);
+    }, 'Salvar'));
+  }
+  async function concluir(porEmail) {
+    if (!atual.registros.some((r) => r.tipo !== 'veiculo')) { toast('Registre algo antes de concluir.', { erro: true }); return; }
+    pararGravacao(false);
+    atual.fechado_em = agora(); await gravarBloco(atual);
+    await salvarArquivo(atual);
+    manterTela(false); await telaBloco(atual.id);
+    if (porEmail === true) await enviarEmail(atual);
+  }
+  async function reabrir() { atual.fechado_em = null; atual.enviado_em = null; await gravarBloco(atual); telaBloco(atual.id); }
+  async function excluirBloco() {
+    const ok = await confirmar('Excluir bloco?', '«' + atual.tema + '» e todos os registros serão apagados deste celular.' + (atual.fechado_em ? '' : ' Ele ainda não foi concluído.'), 'Excluir', true);
+    if (!ok) return;
+    await apagarBloco(atual); toast('Bloco excluído.'); setTimeout(() => ir('#/'), 50);
+  }
+
+  // ---------- pacote .zip (formato «bloco-de-campo» v1, o mesmo que o app do PC le)
+  const TAB = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (u8) => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = TAB[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function criarZip(arquivos) {                       // sem compressao (fotos e audios ja sao comprimidos)
+    const enc = new TextEncoder(), partes = [], central = []; let desloc = 0;
+    const d = new Date(), dh = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dd = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    for (const a of arquivos) {
+      const nome = enc.encode(a.nome), crc = crc32(a.dados), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, dh, true); h.setUint16(12, dd, true);
+      h.setUint32(14, crc, true); h.setUint32(18, a.dados.length, true); h.setUint32(22, a.dados.length, true); h.setUint16(26, nome.length, true);
+      partes.push(h.buffer, nome, a.dados);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, dh, true); c.setUint16(14, dd, true);
+      c.setUint32(16, crc, true); c.setUint32(20, a.dados.length, true); c.setUint32(24, a.dados.length, true); c.setUint16(28, nome.length, true); c.setUint32(42, desloc, true);
+      central.push(c.buffer, nome); desloc += 30 + nome.length + a.dados.length;
+    }
+    const tam = central.reduce((s, p) => s + (p.byteLength !== undefined ? p.byteLength : p.length), 0), f = new DataView(new ArrayBuffer(22));
+    f.setUint32(0, 0x06054b50, true); f.setUint16(8, arquivos.length, true); f.setUint16(10, arquivos.length, true); f.setUint32(12, tam, true); f.setUint32(16, desloc, true);
+    return new Blob([...partes, ...central, f.buffer], { type: 'application/zip' });
+  }
+  function lerZip(buf) {                              // le zips sem compressao (os do proprio app)
+    const v = new DataView(buf), dec = new TextDecoder(); let fim = buf.byteLength - 22;
+    while (fim >= 0 && v.getUint32(fim, true) !== 0x06054b50) fim--;
+    if (fim < 0) throw new Error('não é um arquivo .zip');
+    const n = v.getUint16(fim + 10, true); let p = v.getUint32(fim + 16, true); const saida = {};
+    for (let i = 0; i < n; i++) {
+      const metodo = v.getUint16(p + 10, true), tam = v.getUint32(p + 20, true), ln = v.getUint16(p + 28, true), le = v.getUint16(p + 30, true), lc = v.getUint16(p + 32, true), loc = v.getUint32(p + 42, true);
+      const nome = dec.decode(new Uint8Array(buf, p + 46, ln));
+      if (metodo !== 0) throw new Error('backup compactado não suportado');
+      const ini = loc + 30 + v.getUint16(loc + 26, true) + v.getUint16(loc + 28, true);
+      saida[nome] = new Uint8Array(buf, ini, tam); p += 46 + ln + le + lc;
+    }
+    return saida;
+  }
+  const limpo = (n) => (n || 'arquivo').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 80);
+  function textoDoBloco(b) {                          // a linha do tempo vira texto legivel na atualizacao do PC
+    const linhas = []; let veic = null, seq = 0;
+    for (const r of b.registros) {
+      if (r.tipo === 'veiculo') { linhas.push('', '🚗 ' + r.texto + ' (' + hora(r.quando) + ')'); veic = r.texto; continue; }
+      if (r.veiculo && r.veiculo !== veic) { linhas.push('', '🚗 ' + r.veiculo); veic = r.veiculo; }
+      const partes = ['[' + hora(r.quando) + ']'];
+      if (r.status && r.texto !== ROT_ST[r.status]) partes.push(ROT_ST[r.status]);
+      if (r.texto) partes.push(r.texto);
+      if (r.anexo) { seq++; partes.push('(' + ({ foto: '📷', audio: '🎤', arquivo: '📎' }[r.tipo] || '📎') + ' ' + r.anexoNomeZip + ')'); }
+      linhas.push(partes.join(' '));
+    }
+    return linhas.join('\n').trim();
+  }
+  async function montarPacote(b) {
+    const arquivos = [], anexos = []; let n = 0;
+    for (const r of b.registros) {
+      if (!r.anexo) continue;
+      const blob = await lerAnexo(r.anexo.id); if (!blob) continue;
+      n++; const veic = r.veiculo ? '_' + ascii(r.veiculo, 17) : '';
+      const nomeZip = String(n).padStart(3, '0') + '_' + hora(r.quando).replace(':', '') + veic + '_' + limpo(r.anexo.nome);
+      r.anexoNomeZip = nomeZip;
+      const dados = new Uint8Array(await blob.arrayBuffer());
+      arquivos.push({ nome: 'anexos/' + nomeZip, dados });
+      anexos.push({ arquivo: 'anexos/' + nomeZip, nome: nomeZip, tipo: r.anexo.tipo, tamanho: dados.length });
+    }
+    const registros = b.registros.map((r) => ({ tipo: r.tipo, quando: r.quando, texto: r.texto || '', veiculo: r.veiculo || '', status: r.status || null, anexo: r.anexoNomeZip || null }));
+    const manifesto = { formato: 'bloco-de-campo', versao: 1, app: 'campo ' + VERSAO_APP, aparelho: cfg.nome || null, id: b.id, tema: b.tema, texto: textoDoBloco(b),
+      criado_em: b.criado_em, fechado_em: b.fechado_em, atividade_titulo: b.atividade || null, anexos, registros };
+    b.registros.forEach((r) => { delete r.anexoNomeZip; });
+    arquivos.unshift({ nome: 'bloco.json', dados: new TextEncoder().encode(JSON.stringify(manifesto, null, 1)) });
+    const d = (b.fechado_em || agora()).replace(/[-:]/g, '').replace('T', '_').slice(0, 13);
+    return { blob: criarZip(arquivos), nome: 'bloco_' + d + '_' + (ascii(b.tema) || 'sem-tema') + '.zip', anexos: anexos.length, texto: manifesto.texto };
+  }
+  function baixar(blob, nome) { const a = el('a', { href: URL.createObjectURL(blob), download: nome }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+  async function salvarArquivo(b, deNovo) {
+    try {
+      const p = await montarPacote(b);
+      if (p.anexos > 100) toast('Atenção: mais de 100 fotos/arquivos; o PC aceita até 100 por bloco. Divida em dois blocos.', { erro: true, ms: 8000 });
+      baixar(p.blob, p.nome);
+      b.salvo_em = agora(); await gravarBloco(b);
+      toast((deNovo ? 'Arquivo salvo de novo' : 'Concluído e salvo em Download') + ' (' + tamanho(p.blob.size) + '). Plugue no PC para enviar.', { ms: 5000 });
+    } catch (e) { toast('Não foi possível salvar o arquivo: ' + e.message, { erro: true }); }
+  }
+  async function compartilhar(b) {
+    try {
+      const p = await montarPacote(b), arq = new File([p.blob], p.nome, { type: 'application/zip' });
+      if (!navigator.canShare({ files: [arq] })) throw new Error('este aparelho não compartilha .zip');
+      await navigator.share({ files: [arq], title: b.tema });
+    } catch (e) { if (e.name !== 'AbortError') toast('Não foi possível compartilhar: ' + e.message, { erro: true }); }
+  }
+
+  // ---------- envio por e-mail: o «carteiro» (Google Apps Script na conta Gmail do usuario) recebe o bloco e envia
+  const LIMITE_EMAIL = 24 * 1024 * 1024;
+  const paraBase64 = (blob) => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => erro(r.error); r.readAsDataURL(blob); });
+  async function postCarteiro(dados) {
+    let r;
+    try { r = await fetch(cfg.emailUrl, { method: 'POST', body: JSON.stringify({ chave: cfg.emailChave, ...dados }) }); }   // texto puro: sem «preflight»
+    catch (e) {
+      const x = new Error(navigator.onLine
+        ? 'o carteiro não respondeu. No script.google.com: Implantar → Gerenciar implantações → lápis → «Quem pode acessar: Qualquer pessoa» (sem «com Conta do Google») → Versão: Nova versão → Implantar'
+        : 'sem internet');
+      x.semRede = true; throw x;
+    }
+    const d = await r.json().catch(() => ({ ok: false, erro: 'resposta inesperada (' + r.status + ') — confira o endereço do carteiro' }));
+    if (!d.ok) throw new Error(d.erro || 'o carteiro recusou');
+    return d;
+  }
+  function escolherEmail(b) {
+    return new Promise((ok) => {
+      let escolhido = null;
+      abrirFolha('Enviar para', [el('div', { class: 'menu-lista' }, cfg.emails.map((e) => el('button', { on: { click: () => { escolhido = e; fecharFolha(); } } }, [el('span', { class: 'ic', textContent: '✉️' }), e + (e === cfg.emailPadrao ? ' (padrão)' : '')]))),
+        el('p', { class: 'dica', textContent: 'Cadastre outros e-mails em ⚙️ → E-mail.' })], () => ok(escolhido));
+    });
+  }
+  async function enviarEmail(b, silencioso) {
+    if (!cfg.emailUrl || !cfg.emailChave) { if (!silencioso) { toast('Configure o envio por e-mail em ⚙️ → E-mail (uma vez só).', { erro: true, acao: 'Abrir', fn: () => ir('#/config') }); } return false; }
+    if (!b.email) { if (silencioso) return false; const e = await escolherEmail(b); if (!e) return false; b.email = e; await voltando; }
+    if (!b.fechado_em) { b.fechado_em = agora(); }
+    try {
+      const p = await montarPacote(b);
+      if (p.blob.size > LIMITE_EMAIL) throw new Error('o arquivo tem ' + tamanho(p.blob.size) + ' e o Gmail aceita até 25 MB. Use o cabo USB ou reduza as fotos.');
+      if (!silencioso) toast('Enviando e-mail para ' + b.email + '…', { ms: 20000 });
+      const cab = ['Tema: ' + b.tema, b.atividade ? 'Atividade no PC: ' + b.atividade : null, 'Concluído: ' + dataBr(b.fechado_em) + ' ' + hora(b.fechado_em), cfg.nome ? 'Aparelho: ' + cfg.nome : null].filter(Boolean);
+      await postCarteiro({ para: b.email, assunto: '[Campo] ' + b.tema + ' — ' + dataBr(b.fechado_em) + ' ' + hora(b.fechado_em),
+        texto: cab.join('\n') + '\n\n' + p.texto + '\n\n—\nO anexo (.zip) é o bloco completo com fotos e áudios. Salve-o na pasta Downloads do PC: o app de atividades o mostra no botão «📱 Celular».',
+        anexo_nome: p.nome, anexo_base64: await paraBase64(p.blob), aparelho: cfg.nome || '' });
+      b.email_enviado_em = agora(); b.email_enviado_para = b.email; b.email_pendente = false; await gravarBloco(b);
+      vibrar(60); toast('✉️ E-mail enviado para ' + b.email + '.');
+      if (atual && atual.id === b.id && rota().tela === 'bloco') telaBloco(b.id); else if (rota().tela === 'inicio') render();
+      return true;
+    } catch (e) {
+      if (e.semRede) {
+        b.email_pendente = true; await gravarBloco(b);
+        if (!silencioso) toast(navigator.onLine ? 'E-mail na fila: ' + e.message : 'Sem internet agora: o e-mail ficou na fila e sai sozinho quando conectar.', { ms: navigator.onLine ? 12000 : 3200, erro: navigator.onLine });
+        if (atual && atual.id === b.id && rota().tela === 'bloco') telaBloco(b.id);
+      } else if (!silencioso) toast('E-mail não enviado: ' + e.message, { erro: true, ms: 8000 });
+      return false;
+    }
+  }
+  let processando = false;
+  async function processarFila() {                   // e-mails que ficaram esperando internet
+    if (processando || !navigator.onLine || !cfg.emailUrl || !db) return;
+    processando = true;
+    try { for (const b of (await todosBlocos()).filter((x) => x.email_pendente)) await enviarEmail(b, true); } finally { processando = false; }
+  }
+  addEventListener('online', processarFila);
+  setInterval(processarFila, 60000);
+
+  // ---------- envio pelo Wi-Fi (opcional; so em redes que deixam o celular ver o PC)
+  const basePc = () => { let e = (cfg.pcEnd || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, ''); if (!e) return null; if (!/:\d+$/.test(e)) e += ':8788'; return 'http://' + e; };
+  async function pcFetch(url, opc) {
+    let r; try { r = await fetch(url, opc); } catch (e) { throw new Error('não achei o PC na rede (confira o Wi-Fi e o endereço)'); }
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'o PC recusou (' + r.status + ')'); return d;
+  }
+  async function enviarWifi(blocos) {
+    const base = basePc(); if (!base || !cfg.pcCod) { toast('Configure o endereço e o código do PC em ⚙️.', { erro: true }); return; }
+    try {
+      const pacotes = []; for (const b of blocos) pacotes.push({ b, p: await montarPacote(b) });
+      const json = { 'Content-Type': 'application/json' };
+      const ped = await pcFetch(base + '/rede/pedido', { method: 'POST', headers: json, body: JSON.stringify({ codigo: cfg.pcCod, aparelho: cfg.nome || 'Celular', blocos: pacotes.map((x) => ({ nome: x.b.tema, tamanho: x.p.blob.size })) }) });
+      toast('Aguardando o PC…');
+      for (let i = 0; i < 200; i++) { const st = (await pcFetch(base + '/rede/pedido/' + ped.id)).estado; if (st === 'liberado') break; if (st !== 'pendente') throw new Error('o PC não liberou'); await new Promise((ok) => setTimeout(ok, 1500)); }
+      for (const x of pacotes) { await pcFetch(base + '/rede/pedido/' + ped.id + '/arquivo?nome=' + encodeURIComponent(x.p.nome), { method: 'POST', body: x.p.blob }); x.b.enviado_em = agora(); await gravarBloco(x.b); }
+      await pcFetch(base + '/rede/pedido/' + ped.id + '/concluir', { method: 'POST' });
+      toast(pacotes.length + ' bloco(s) enviado(s) ao PC.'); render();
+    } catch (e) { toast('Envio pelo Wi-Fi falhou: ' + e.message, { erro: true }); }
+  }
+
+  // ---------- backup e importacao da pagina antiga
+  async function exportarBackup() {
+    const blocos = await todosBlocos(), arquivos = [];
+    for (const b of blocos) for (const r of b.registros) if (r.anexo) { const blob = await lerAnexo(r.anexo.id); if (blob) arquivos.push({ nome: 'anexos/' + r.anexo.id, dados: new Uint8Array(await blob.arrayBuffer()) }); }
+    arquivos.unshift({ nome: 'backup.json', dados: new TextEncoder().encode(JSON.stringify({ formato: 'campo-backup', versao: 1, criado_em: agora(), blocos })) });
+    baixar(criarZip(arquivos), 'campo_backup_' + agora().slice(0, 16).replace(/[-:]/g, '').replace('T', '_') + '.zip');
+    toast('Backup salvo em Download (' + blocos.length + ' bloco(s)).');
+  }
+  async function importarBackup(file) {
+    try {
+      const z = lerZip(await file.arrayBuffer()), dados = JSON.parse(new TextDecoder().decode(z['backup.json'] || new Uint8Array()));
+      if (dados.formato !== 'campo-backup') throw new Error('não é um backup do app Campo');
+      const existentes = new Set((await todosBlocos()).map((b) => b.id)); let n = 0;
+      for (const b of dados.blocos) {
+        if (existentes.has(b.id)) continue;
+        for (const r of b.registros) if (r.anexo && z['anexos/' + r.anexo.id]) await gravarAnexo(r.anexo.id, new Blob([z['anexos/' + r.anexo.id]], { type: r.anexo.tipo || '' }));
+        await tx(['blocos'], 'readwrite', (t) => { t.objectStore('blocos').put(b); }); n++;
+      }
+      toast(n + ' bloco(s) restaurado(s)' + (dados.blocos.length - n ? '; ' + (dados.blocos.length - n) + ' já existiam' : '') + '.'); render();
+    } catch (e) { toast('Backup inválido: ' + e.message, { erro: true }); }
+  }
+  $('#in-backup').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) importarBackup(f); });
+  async function temVersaoAntiga() {
+    try { return indexedDB.databases ? (await indexedDB.databases()).some((d) => d.name === 'blocos-de-campo') : false; } catch (e) { return false; }
+  }
+  async function migrar() {
+    try {
+      const antigo = await new Promise((ok, erro) => { const r = indexedDB.open('blocos-de-campo'); r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error); });
+      if (!antigo.objectStoreNames.contains('blocos')) throw new Error('nada para importar');
+      const velhos = await new Promise((ok, erro) => { const r = antigo.transaction('blocos').objectStore('blocos').getAll(); r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error); });
+      const existentes = new Set((await todosBlocos()).map((b) => b.id)); let n = 0;
+      for (const v of velhos) {
+        if (existentes.has(v.id)) continue;
+        const b = { id: v.id, tema: v.tema || '(sem tema)', atividade: v.atividade_titulo || '', criado_em: v.criado_em, fechado_em: v.fechado_em || null, enviado_em: v.enviado_em || null, veiculo: '', registros: [] };
+        if (v.texto) b.registros.push({ id: novoId(), tipo: 'nota', texto: v.texto, quando: v.criado_em, veiculo: '' });
+        for (const a of v.anexos || []) {
+          const id = novoId(); await gravarAnexo(id, a.blob);
+          b.registros.push({ id, tipo: (a.tipo || '').startsWith('image/') ? 'foto' : 'arquivo', texto: '', quando: v.fechado_em || v.criado_em, veiculo: '', anexo: { id, nome: a.nome, tipo: a.tipo, tamanho: a.blob.size } });
+        }
+        await tx(['blocos'], 'readwrite', (t) => { t.objectStore('blocos').put(b); }); n++;
+      }
+      antigo.close(); lembrar('campo-migrado', agora());
+      toast(n + ' bloco(s) trazido(s) da página antiga.'); render();
+    } catch (e) { toast('Não foi possível importar: ' + e.message, { erro: true }); }
+  }
+
+  // ---------- configuracoes
+  async function telaConfig() {
+    const item = (titulo, desc, controle) => el('div', { class: 'cfg-item' }, [el('div', { class: 'lin' }, [el('div', {}, [el('div', { class: 'tt', textContent: titulo }), desc ? el('div', { class: 'ds', textContent: desc }) : null]), controle || null])]);
+    const troca = (chave, aoMudar) => { const c = el('input', { type: 'checkbox', class: 'troca', checked: !!cfg[chave], 'aria-label': chave }); c.addEventListener('change', () => { cfg[chave] = c.checked; salvarCfg(); if (aoMudar) aoMudar(); }); return c; };
+    const segmentado = (chave, opcoes, aoMudar) => el('div', { class: 'segmentado', role: 'group' }, opcoes.map(([v, t]) => {
+      const b = el('button', { textContent: t, 'aria-pressed': String(cfg[chave] === v) });
+      b.addEventListener('click', () => { cfg[chave] = v; salvarCfg(); b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (aoMudar) aoMudar(); });
+      return b;
+    }));
+    const campoTexto = (chave, ph, extra) => { const i = el('input', { class: 'campo', value: cfg[chave] || '', placeholder: ph, autocomplete: 'off', ...(extra || {}) }); i.addEventListener('input', () => { cfg[chave] = i.value.trim(); salvarCfg(); }); return i; };
+    let espaco = '';
+    try { const e = await navigator.storage.estimate(); espaco = tamanho(e.usage || 0) + ' usados'; } catch (e) { /* sem dado */ }
+    const persist = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted().catch(() => false) : false;
+    const instalado = matchMedia('(display-mode: standalone)').matches;
+    const nome = el('div', { class: 'cfg-item' }, [el('div', { class: 'tt', textContent: 'Nome deste celular' }), el('div', { class: 'ds', textContent: 'Aparece no PC quando os blocos chegam.' }), campoTexto('nome', 'Ex.: Celular do Gabriel')]);
+    const fotos = el('div', { class: 'cfg-item' }, [el('div', { class: 'tt', textContent: 'Qualidade das fotos' }), el('div', { class: 'ds', textContent: 'Média é nítida para defeitos e deixa os arquivos leves.' }),
+      segmentado('qualidade', [['media', 'Média'], ['alta', 'Alta'], ['original', 'Original']])]);
+    const tema = el('div', { class: 'cfg-item' }, [el('div', { class: 'tt', textContent: 'Aparência' }), segmentado('tema', [['auto', 'Automática'], ['claro', 'Clara'], ['escuro', 'Escura']], aplicarTema)]);
+    const usb = el('div', { class: 'cfg-item' }, [el('div', { class: 'tt', textContent: '🔌 Como os blocos chegam ao PC' }),
+      el('ol', { class: 'ds', style: 'padding-left:1.1rem;margin:.4rem 0' }, [el('li', { textContent: 'Toque em «✔ Concluir»: o arquivo vai para a pasta Download.' }),
+        el('li', { textContent: 'Plugue o celular no PC e escolha «Transferência de arquivos».' }),
+        el('li', { textContent: 'O app do PC copia sozinho e põe na atividade (se o nome bater).' })])]);
+    const listaEmails = el('div');
+    const desenharEmails = () => listaEmails.replaceChildren(...cfg.emails.map((e) => el('div', { class: 'lin', style: 'margin:.35rem 0' }, [
+      el('label', { style: 'display:flex;gap:.6rem;align-items:center;flex:1;min-width:0' }, [
+        el('input', { type: 'radio', name: 'email-padrao', checked: e === cfg.emailPadrao, style: 'width:22px;height:22px', on: { change: () => { cfg.emailPadrao = e; salvarCfg(); desenharEmails(); } } }),
+        el('span', { textContent: e, style: 'overflow-wrap:anywhere' + (e === cfg.emailPadrao ? ';font-weight:750' : '') })]),
+      el('button', { class: 'chip', textContent: '✕', 'aria-label': 'Remover ' + e, on: { click: () => { cfg.emails = cfg.emails.filter((x) => x !== e); if (cfg.emailPadrao === e) cfg.emailPadrao = cfg.emails[0] || ''; salvarCfg(); desenharEmails(); } } })])));
+    desenharEmails();
+    const novoEmail = el('input', { class: 'campo', type: 'email', placeholder: 'novo@email.com', autocomplete: 'off', inputMode: 'email' });
+    const addEmail = () => { const v = novoEmail.value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { toast('E-mail inválido.', { erro: true }); return; }
+      if (!cfg.emails.includes(v)) cfg.emails.push(v); if (!cfg.emailPadrao) cfg.emailPadrao = v; salvarCfg(); novoEmail.value = ''; desenharEmails(); };
+    novoEmail.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addEmail(); } });
+    const email = el('div', { class: 'cfg-item' }, [el('div', { class: 'tt', textContent: '✉️ E-mail' }),
+      el('div', { class: 'ds', textContent: 'Destinatários para escolher ao criar o bloco. O marcado é o padrão.' }), listaEmails,
+      el('div', { class: 'escrever', style: 'margin-top:.4rem' }, [novoEmail, el('button', { class: 'btn sec', textContent: 'Adicionar', on: { click: addEmail } })]),
+      el('details', { style: 'margin-top:.8rem' }, [el('summary', { class: 'tt', textContent: 'Envio pelo seu Gmail' + (cfg.emailUrl && cfg.emailChave ? ' ✓' : ' (configurar)') }),
+        el('ol', { class: 'ds', style: 'padding-left:1.1rem' }, [
+          el('li', { textContent: 'No PC, abra script.google.com com o seu Gmail → Novo projeto.' }),
+          el('li', { textContent: 'Cole o código do carteiro (botão abaixo ou arquivo envio-email.gs) e troque a CHAVE por uma senha sua.' }),
+          el('li', { textContent: 'Implantar → Nova implantação → App da Web · Executar como: Eu · Acesso: Qualquer pessoa → autorize.' }),
+          el('li', { textContent: 'Cole aqui o URL (termina em /exec) e a mesma chave. Toque em «Testar envio».' })]),
+        el('button', { class: 'btn sec largo', textContent: '⧉ Copiar código do carteiro', on: { click: async () => {
+          try { await navigator.clipboard.writeText($('#codigo-carteiro').textContent); toast('Código copiado.'); } catch (e) { baixar(new Blob([$('#codigo-carteiro').textContent], { type: 'text/plain' }), 'envio-email.gs'); toast('Código salvo em Download (envio-email.gs).'); } } } }),
+        el('label', { class: 'rot', textContent: 'Endereço do carteiro (URL /exec)' }), campoTexto('emailUrl', 'https://script.google.com/macros/s/…/exec', { inputMode: 'url' }),
+        el('label', { class: 'rot', textContent: 'Chave' }), campoTexto('emailChave', 'a mesma do código', { type: 'password' }),
+        el('button', { class: 'btn largo', style: 'margin-top:.7rem', textContent: 'Testar envio', on: { click: async () => {
+          if (!cfg.emailUrl || !cfg.emailChave || !cfg.emailPadrao) { toast('Preencha o endereço, a chave e um e-mail padrão.', { erro: true }); return; }
+          toast('Enviando teste para ' + cfg.emailPadrao + '…', { ms: 15000 });
+          try { const r = await postCarteiro({ para: cfg.emailPadrao, assunto: '[Campo] Teste de envio', texto: 'O envio por e-mail do app Campo está funcionando.' });
+            toast('✉️ Teste enviado. Restam ' + r.restante + ' envios hoje.'); } catch (e) { toast('Falhou: ' + e.message, { erro: true, ms: 8000 }); } } } })])]);
+    const wifi = el('details', { class: 'cfg-item' }, [el('summary', { class: 'tt', textContent: '📶 Envio pelo Wi-Fi (opcional)' }),
+      el('div', { class: 'ds', textContent: 'Só em redes que deixam o celular ver o PC. Endereço e código ficam no app do PC: 📱 Celular → ⚙ Como receber.' }),
+      el('label', { class: 'rot', textContent: 'Endereço do PC' }), campoTexto('pcEnd', '192.168.0.10:8788', { inputMode: 'decimal' }),
+      el('label', { class: 'rot', textContent: 'Código' }), campoTexto('pcCod', '6 dígitos', { inputMode: 'numeric', maxLength: 6 }),
+      el('button', { class: 'btn sec largo', style: 'margin-top:.7rem', textContent: 'Enviar os concluídos agora', on: { click: async () => { const p = (await todosBlocos()).filter((b) => b.fechado_em && !b.enviado_em); if (!p.length) toast('Nenhum bloco concluído para enviar.'); else enviarWifi(p); } } })]);
+    const dados = el('div', { class: 'cfg-item' }, [el('div', { class: 'tt', textContent: '💾 Dados deste celular' }),
+      el('div', { class: 'ds', textContent: (espaco ? espaco + ' · ' : '') + (persist ? 'armazenamento protegido' : 'faça backup de vez em quando') }),
+      el('div', { class: 'linha', style: 'margin-top:.6rem' }, [el('button', { class: 'btn sec', textContent: 'Fazer backup', on: { click: exportarBackup } }), el('button', { class: 'btn sec', textContent: 'Restaurar', on: { click: () => $('#in-backup').click() } })])]);
+    const caixa = el('section', { class: 'cartao', style: 'margin-top:.8rem;overflow:hidden' }, [nome,
+      item('Manter a tela ligada', 'Enquanto um bloco está aberto.', troca('telaLigada')), item('Vibrar ao salvar', 'Confirmação sem olhar para a tela.', troca('vibrar')), fotos, tema]);
+    const extras = [];
+    if (await temVersaoAntiga()) extras.push(el('div', { class: 'cfg-item' }, [el('div', { class: 'tt', textContent: 'Página antiga' }), el('div', { class: 'ds', textContent: 'Traz os blocos guardados pela versão anterior.' }),
+      el('button', { class: 'btn sec', style: 'margin-top:.5rem', textContent: 'Importar blocos antigos', on: { click: migrar } })]));
+    if (!instalado) extras.push(el('div', { class: 'cfg-item' }, [el('div', { class: 'tt', textContent: '📲 Instalar como app' }),
+      el('div', { class: 'ds', textContent: location.protocol.startsWith('http') ? 'No Chrome: menu ⋮ → «Instalar app» (ou «Adicionar à tela inicial»). Abre em tela cheia e funciona sem internet.' : 'Aberto como arquivo: para instalar, abra pelo endereço do app (https). Do jeito atual também funciona.' })]));
+    $('#app').replaceChildren(
+      el('header', { class: 'topo' }, [el('button', { class: 'ico', 'aria-label': 'Voltar', textContent: '←', on: { click: () => ir('#/') } }), el('h1', { textContent: 'Configurações' })]),
+      el('main', { class: 'tela' }, [caixa, el('section', { class: 'cartao', style: 'margin-top:.8rem;overflow:hidden' }, [email, usb, wifi, dados, ...extras]),
+        el('p', { class: 'dica', style: 'text-align:center;margin-top:1rem', textContent: 'Campo ' + VERSAO_APP + ' · os dados ficam só neste celular até você concluir e enviar.' })]));
+  }
+
+  // ---------- inicio
+  (async () => {
+    try {
+      db = await abrirBanco();
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+      await render();
+      if (cfgAplicada) toast('✓ Configuração de e-mail aplicada neste celular.', { ms: 5000 });
+      processarFila();
+    } catch (e) {
+      $('#app').replaceChildren(el('main', { class: 'tela' }, [el('div', { class: 'vazio' }, [el('div', { class: 'grande', textContent: '⚠️' }),
+        el('p', { textContent: 'Este navegador bloqueou o armazenamento, então os registros não podem ser guardados. Abra no Chrome (de preferência pelo endereço do app, ou instalado).' }),
+        el('p', { class: 'dica', textContent: String(e && e.message || e) })])]));
+    }
+  })();
+})();
+</script>
+</body>
+</html>

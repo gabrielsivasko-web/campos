@@ -77,6 +77,9 @@ label.rot{display:block;font-weight:750;margin:.9rem 0 .3rem;font-size:.95rem}
 .compositor .interno{max-width:760px;margin:0 auto}
 .status-rapido{display:flex;gap:.4rem;margin-bottom:.45rem}
 .status-rapido button{flex:1;min-height:44px;border-radius:10px;font-weight:800;font-size:.93rem;border:2px solid}
+.status-rapido .st-b-ativ{flex:1.45;color:var(--pri-txt);background:linear-gradient(135deg,var(--pri-2),var(--pri));border-color:transparent;box-shadow:0 2px 8px rgba(22,58,94,.25)}
+.reg.ativ{background:linear-gradient(0deg,color-mix(in srgb,var(--pri-2) 9%,var(--cartao)),color-mix(in srgb,var(--pri-2) 9%,var(--cartao)));border-color:color-mix(in srgb,var(--pri-2) 45%,var(--borda))}
+.selo-ativ{display:inline-flex;align-items:center;gap:.2rem;font-size:.72rem;font-weight:800;color:var(--pri-txt);background:var(--pri-2);border-radius:20px;padding:.08rem .5rem;letter-spacing:.02em}
 .st-b-ok{color:var(--ok);border-color:var(--ok)!important}.st-b-atencao{color:var(--atencao);border-color:var(--atencao)!important}.st-b-nok{color:var(--nok);border-color:var(--nok)!important}
 .escrever{display:flex;gap:.45rem;align-items:flex-end}
 .escrever textarea{flex:1;resize:none;max-height:9rem;min-height:50px;padding:.7rem .8rem;border:2px solid var(--borda);border-radius:14px;background:var(--fundo)}
@@ -464,14 +467,14 @@ function resposta(obj) {
     const itens = [];
     for (const r of b.registros) {
       if (r.tipo === 'veiculo') { itens.push(el('li', { class: 'divisor' }, [el('span', {}, ['🚗 ', el('span', { class: 'v', textContent: r.texto }), ' · ' + hora(r.quando)])])); continue; }
-      const cab = el('div', { class: 'h' }, [el('span', { textContent: hora(r.quando) }), r.status ? el('span', { textContent: ROT_ST[r.status] }) : null,
+      const cab = el('div', { class: 'h' }, [el('span', { textContent: hora(r.quando) }), r.atividade ? el('span', { class: 'selo-ativ', textContent: '📌 Atividade' }) : null, r.status ? el('span', { textContent: ROT_ST[r.status] }) : null,
         r.tipo === 'foto' ? el('span', { textContent: '📷 foto' + (r.marcada ? ' marcada' : '') }) : r.tipo === 'audio' ? el('span', { textContent: '🎤 áudio' + (r.duracao ? ' ' + r.duracao + 's' : '') }) : null]);
       const cont = el('div', { class: 'conteudo' }, [cab]);
       if (r.texto && !(r.status && r.texto === ROT_ST[r.status])) cont.append(el('div', { class: 'tx', textContent: r.texto }));
       if (r.tipo === 'foto') cont.append(el('img', { alt: r.texto || 'Foto', loading: 'lazy', src: await urlDe(r.anexo) }));
       if (r.tipo === 'audio') cont.append(el('audio', { controls: true, preload: 'none', src: await urlDe(r.anexo) }));
       if (r.tipo === 'arquivo') cont.append(el('div', { class: 'arq' }, [el('span', { textContent: '📎' }), el('span', { textContent: r.anexo.nome + ' · ' + tamanho(r.anexo.tamanho) })]));
-      const li = el('li', { class: 'reg' + (r.status ? ' st-' + r.status : '') }, [
+      const li = el('li', { class: 'reg' + (r.status ? ' st-' + r.status : '') + (r.atividade ? ' ativ' : '') }, [
         el('button', { class: 'reg-tocar', 'aria-label': 'Abrir registro das ' + hora(r.quando), on: { click: () => abrirRegistro(r) } }), cont]);
       itens.push(li);
     }
@@ -484,7 +487,8 @@ function resposta(obj) {
     const st = (k, cls) => el('button', { class: cls, textContent: ROT_ST[k], on: { click: () => salvarNota(k) } });
     const acao = (ic, rot, fn) => el('button', { 'aria-label': rot, on: { click: fn } }, [ic, el('span', { textContent: rot })]);
     return el('div', { class: 'compositor', id: 'compositor' }, [el('div', { class: 'interno' }, [
-      el('div', { class: 'status-rapido' }, [st('ok', 'st-b-ok'), st('atencao', 'st-b-atencao'), st('nok', 'st-b-nok')]),
+      el('div', { class: 'status-rapido' }, [st('ok', 'st-b-ok'), st('atencao', 'st-b-atencao'), st('nok', 'st-b-nok'),
+        el('button', { class: 'st-b-ativ', 'aria-label': 'Salvar como atividade pendente', textContent: '📌 Atividade', on: { click: salvarAtividade } })]),
       el('div', { id: 'c-normal' }, [el('div', { class: 'escrever' }, [tx, enviar]),
         el('div', { class: 'acoes-cap' }, [acao('📷', 'Foto', () => $('#in-camera').click()), acao('🖼️', 'Galeria', () => $('#in-galeria').click()),
           acao('🎤', 'Áudio', iniciarGravacao), acao('🚗', 'Veículo', escolherVeiculo), acao('📎', 'Arquivo', () => $('#in-arquivo').click())])]),
@@ -498,6 +502,12 @@ function resposta(obj) {
     try { await gravarBloco(atual); } catch (e) { atual.registros.pop(); toast('Não foi possível salvar no aparelho: ' + e.message, { erro: true }); return null; }
     vibrar(); await desenharLinha(); window.scrollTo(0, document.body.scrollHeight);
     return reg;
+  }
+  // «Atividade»: a linha vira pendência real (é só ela que o Campo Alerta lembra no celular)
+  async function salvarAtividade() {
+    const t = $('#c-texto');
+    if (!t || !t.value.trim()) { if (t) t.focus(); toast('Escreva a atividade e toque em «📌 Atividade».'); return; }
+    await adicionar({ tipo: 'nota', texto: textoDigitado(), status: null, atividade: true });
   }
   async function salvarNota(status) {
     const texto = textoDigitado();
@@ -635,6 +645,9 @@ function resposta(obj) {
     if (r.tipo === 'audio') conteudo.push(el('audio', { controls: true, src: await urlDe(r.anexo), style: 'width:100%' }));
     if (r.tipo === 'arquivo') conteudo.push(el('p', { textContent: '📎 ' + r.anexo.nome + ' · ' + tamanho(r.anexo.tamanho) }));
     conteudo.push(el('label', { class: 'rot', textContent: r.tipo === 'nota' ? 'Texto' : 'Legenda' }), tx);
+    if (!fechado && r.tipo === 'nota') conteudo.push(el('button', { class: 'btn ' + (r.atividade ? 'sec' : '') + ' largo', style: 'margin-top:.8rem',
+      textContent: r.atividade ? 'Não é atividade' : '📌 Marcar como atividade',
+      on: { click: async () => { r.texto = tx.value.trim(); r.atividade = !r.atividade; await gravarBloco(atual); fecharFolha(); await desenharLinha(); } } }));
     if (!fechado) conteudo.push(el('div', { class: 'linha', style: 'margin-top:1rem' }, [
       el('button', { class: 'btn perigo', textContent: '🗑 Excluir', on: { click: () => { fecharFolha(); excluirRegistro(r); } } }),
       el('button', { class: 'btn', textContent: 'Salvar', on: { click: async () => { r.texto = tx.value.trim(); await gravarBloco(atual); fecharFolha(); await desenharLinha(); } } })]));
@@ -753,6 +766,7 @@ function resposta(obj) {
       if (r.tipo === 'veiculo') { linhas.push('', '🚗 ' + r.texto + ' (' + hora(r.quando) + ')'); veic = r.texto; continue; }
       if (r.veiculo && r.veiculo !== veic) { linhas.push('', '🚗 ' + r.veiculo); veic = r.veiculo; }
       const partes = ['[' + hora(r.quando) + ']'];
+      if (r.atividade) partes.push('📌 Atividade:');
       if (r.status && r.texto !== ROT_ST[r.status]) partes.push(ROT_ST[r.status]);
       if (r.texto) partes.push(r.texto);
       if (r.anexo) { seq++; partes.push('(' + ({ foto: '📷', audio: '🎤', arquivo: '📎' }[r.tipo] || '📎') + ' ' + r.anexoNomeZip + ')'); }
@@ -772,7 +786,7 @@ function resposta(obj) {
       arquivos.push({ nome: 'anexos/' + nomeZip, dados });
       anexos.push({ arquivo: 'anexos/' + nomeZip, nome: nomeZip, tipo: r.anexo.tipo, tamanho: dados.length });
     }
-    const registros = b.registros.map((r) => ({ tipo: r.tipo, quando: r.quando, texto: r.texto || '', veiculo: r.veiculo || '', status: r.status || null, anexo: r.anexoNomeZip || null }));
+    const registros = b.registros.map((r) => ({ tipo: r.tipo, quando: r.quando, texto: r.texto || '', veiculo: r.veiculo || '', status: r.status || null, atividade: !!r.atividade, anexo: r.anexoNomeZip || null }));
     const manifesto = { formato: 'bloco-de-campo', versao: 1, app: 'campo ' + VERSAO_APP, aparelho: cfg.nome || null, id: b.id, tema: b.tema, texto: textoDoBloco(b),
       criado_em: b.criado_em, fechado_em: b.fechado_em, atividade_titulo: b.atividade || null, anexos, registros };
     b.registros.forEach((r) => { delete r.anexoNomeZip; });
